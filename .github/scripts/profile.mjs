@@ -2,7 +2,7 @@
 // Regenerates the live region of README.md from GitHub data, rendered as
 // fixed-width ASCII/Unicode to match the man-page aesthetic.
 //
-// Sections: LANGUAGES (bars) · MOMENTUM (sparkline) · CONTRIBUTIONS (heatmap)
+// Sections: LANGUAGES (bars) · CONTRIBUTIONS (heatmap)
 //           · LATEST (recent repos) · GENERATIVE (daily deterministic art)
 //
 // Data: GitHub GraphQL. Uses GITHUB_TOKEN (public data). Set a PAT as
@@ -19,7 +19,6 @@ const README = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "REA
 const PAD = "    "; // man-page body indentation
 const START = "LIVE — auto-updated daily"; // stable anchor; region runs to footer
 const HEAT = ["·", "░", "▒", "▓", "█"];
-const SPARK = ["▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"];
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const DAY_LABELS = { 1: "Mon", 3: "Wed", 5: "Fri" };
 
@@ -153,8 +152,8 @@ function renderLanguages(repos) {
   const sorted = [...totals.entries()].sort((a, b) => b[1] - a[1]);
   if (!sorted.length) return null;
   const grand = sorted.reduce((s, [, v]) => s + v, 0);
-  const top = sorted.slice(0, 5);
-  const otherSum = sorted.slice(5).reduce((s, [, v]) => s + v, 0);
+  const top = sorted.slice(0, 3);
+  const otherSum = sorted.slice(3).reduce((s, [, v]) => s + v, 0);
   const rows = top.map(([name, size]) => [name, size]);
   if (otherSum > 0) rows.push(["Other", otherSum]);
 
@@ -167,21 +166,6 @@ function renderLanguages(repos) {
     lines.push(`${PAD}${name.padEnd(12)}${bar}  ${String(Math.round(pct)).padStart(3)}%`);
   }
   return lines.join("\n");
-}
-
-// ─── MOMENTUM (weekly commit sparkline) ─────────────────────────────────────
-function renderMomentum(calendar) {
-  const weekly = calendar.weeks.map((w) =>
-    w.contributionDays.reduce((s, d) => s + d.contributionCount, 0)
-  );
-  const last = weekly.slice(-26);
-  if (!last.length) return null;
-  const min = Math.min(...last), max = Math.max(...last);
-  const span = max - min || 1;
-  const spark = last
-    .map((v) => SPARK[Math.round(((v - min) / span) * (SPARK.length - 1))])
-    .join("");
-  return `MOMENTUM\n${PAD}${spark}   commits · last 26 weeks (${min}–${max}/wk)`;
 }
 
 // ─── CONTRIBUTIONS (heatmap) ────────────────────────────────────────────────
@@ -229,7 +213,7 @@ function renderHeatmap(calendar) {
 // ─── LATEST (recent repos) ──────────────────────────────────────────────────
 function renderLatest(repos) {
   // Skip the profile repo itself — the daily bot commit would always pin it to #1.
-  const recent = repos.filter((r) => r.name !== LOGIN).slice(0, 6);
+  const recent = repos.filter((r) => r.name !== LOGIN).slice(0, 3);
   if (!recent.length) return null;
   const lines = ["LATEST"];
   for (const r of recent) {
@@ -262,7 +246,7 @@ function renderGenerative(dateStr) {
 
   const RAMP = [" ", "·", "░", "▒", "▓", "█"];
   const TAU = Math.PI * 2;
-  const W = 53, H = 7;
+  const W = 53, H = 4;
 
   const a1 = 0.10 + rng() * 0.16;
   const a2 = 0.14 + rng() * 0.22;
@@ -299,7 +283,6 @@ function renderGenerative(dateStr) {
 export function buildLiveBlock(data, dateStr) {
   const parts = [
     renderLanguages(data.repos),
-    renderMomentum(data.calendar),
     renderHeatmap(data.calendar),
     renderLatest(data.repos),
     renderGenerative(dateStr),
