@@ -307,17 +307,27 @@ export function buildLiveBlock(data, dateStr) {
   return "\n" + parts.join("\n\n") + "\n";
 }
 
-export function inject(readme, block) {
-  const re = new RegExp(`(${START}\\n)[\\s\\S]*?(\\nADAM {2,}[^\\n]*ADAM\\(1\\))`);
+const FOOT_MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+// man-page footer: "ADAM    <Month YYYY>    ADAM(1)", centred in 66 cols
+export function renderFooter(dateStr) {
+  const [y, m] = dateStr.split("-");
+  const mid = `${FOOT_MONTHS[+m - 1]} ${y}`, W = 68, side = 4 + 7;
+  const l = Math.floor((W - side - mid.length) / 2), r = W - side - mid.length - l;
+  return `ADAM${" ".repeat(l)}${mid}${" ".repeat(r)}ADAM(1)`;
+}
+
+export function inject(readme, block, dateStr = new Date().toISOString().slice(0, 10)) {
+  const re = new RegExp(`(${START}\\n)[\\s\\S]*?\\nADAM {2,}[^\\n]*ADAM\\(1\\)`);
   if (!re.test(readme)) throw new Error(`Could not find "${START}" … footer anchors.`);
-  return readme.replace(re, `$1${block}$2`);
+  return readme.replace(re, (_, a) => `${a}${block}\n${renderFooter(dateStr)}`);
 }
 
 async function main() {
   const data = await fetchData();
   const dateStr = (process.env.GEN_DATE || new Date().toISOString().slice(0, 10));
   const before = readFileSync(README, "utf8");
-  const after = inject(before, buildLiveBlock(data, dateStr));
+  const after = inject(before, buildLiveBlock(data, dateStr), dateStr);
   if (before === after) return console.log("Profile unchanged.");
   writeFileSync(README, after);
   console.log("Profile updated.");
