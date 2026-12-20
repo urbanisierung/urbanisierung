@@ -135,16 +135,16 @@ async function fetchData() {
       }
     }`;
   const repoFields = `nameWithOwner isPrivate stargazerCount owner { login } primaryLanguage { name }`;
-  const byRepo = (kind) => `${kind}(maxRepositories: 50) {
+  const byRepo = (kind, order) => `${kind}(maxRepositories: 50) {
     repository { ${repoFields} }
-    contributions(first: 1, orderBy: { direction: DESC }) { nodes { occurredAt } }
+    contributions(first: 1, orderBy: { ${order}direction: DESC }) { nodes { occurredAt } }
   }`;
   const activityQuery = `
     query($login: String!) {
       user(login: $login) {
         contributionsCollection {
-          ${byRepo("commitContributionsByRepository")}
-          ${byRepo("pullRequestContributionsByRepository")}
+          ${byRepo("commitContributionsByRepository", "field: OCCURRED_AT, ")}
+          ${byRepo("pullRequestContributionsByRepository", "")}
         }
       }
     }`;
