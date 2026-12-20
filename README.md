@@ -2,18 +2,19 @@
 ADAM(1)                     User Commands                    ADAM(1)
 
 NAME
-    adam — fullstack engineer, serverless enthusiast, generative artist
+    adam — generalist engineer, terminal & Linux enthusiast
 
 SYNOPSIS
-    adam [--typescript] [--rust] [--serverless]
-         [--generative-art] [--open-source] [--ship]
+    adam [--terminal] [--linux] [--browser] [--ai] [--generative-art]
+         [--open-source] [--ship]
 
 DESCRIPTION
-    Fullstack Engineer based in Karlsruhe, Germany. Building Camunda
-    Cloud at Camunda. Serverless to the core, increasingly reaching
-    for Rust, and a long-time lover of generative art. Ships small,
-    sharp side projects on nights and weekends — and curates a weekly
-    newsletter for people who build for the web.
+    Engineer based in Karlsruhe, Germany, building Camunda Cloud at
+    Camunda. Happiest in a terminal on Linux. Started as a
+    fullstack specialist, became a generalist: with AI, everything
+    is possible now. Ships small, sharp side projects on nights and
+    weekends, makes generative art, and curates a weekly newsletter
+    for people who build for the web.
 
 ENVIRONMENT
     LANGUAGES       TypeScript, Node.js, Rust
@@ -21,6 +22,12 @@ ENVIRONMENT
     FRONTEND        React, Astro, MDX
     DATA            Postgres
     PRINCIPLE       files over services
+
+FILES
+    $ ls /usr/bin/needed
+    browser  terminal
+
+    Two desktop apps. Everything else is unneeded.
 
 RECENT ACTIVITY
     2026-07   kaihuman.com — my "Life OS". Own your data,
@@ -32,6 +39,10 @@ RECENT ACTIVITY
               developer tools (mxr and friends).
     ongoing   weeklyfoo.com — curating the week in webdev & design.
               Every Monday. Condensed, curated, free.
+
+BUGS
+    Mobile: would use PWAs only, if they had more capabilities.
+    Known issue. Workaround: none yet.
 
 SEE ALSO
     weeklyfoo(1)
