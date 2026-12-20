@@ -45,7 +45,7 @@ LANGUAGES
     Other       █░░░░░░░░░░░░░░░░░░░░░    3%
 
 CONTRIBUTIONS
-    29,879 contributions in the last year
+    29,911 contributions in the last year
 
          DeJan Feb Mar  Apr May  Jun Jul Aug  Sep Oct Nov  Dec
          ▓░▒░░▒▓▓▒▓▒▓▓▒█▒█▒░▓█░░░░█▒▒▓░░▒▒░▒░░▓█▒▒▒░▒████▓░▒▓█
@@ -59,9 +59,9 @@ CONTRIBUTIONS
     Less ·░▒▓█ More
 
 LATEST
-    2026-12-19  neil                   Rust         ★0
-    2026-12-16  dotfiles               Shell        ★2
-    2026-10-04  ee                     Rust         ★0
+    2026-12-20  boringdevtools/magic           Rust         ★0
+    2026-12-18  keelstackhq/keelstack          Rust         ★0
+    2026-12-18  kaihuman-hq/email              Rust         ★0
 
 GENERATIVE — seed 2026-12-20
               ·····                         ·····░░░░░░░░

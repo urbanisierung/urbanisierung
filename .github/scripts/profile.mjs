@@ -3,7 +3,8 @@
 // fixed-width ASCII/Unicode to match the man-page aesthetic.
 //
 // Sections: LANGUAGES (bars) · CONTRIBUTIONS (heatmap)
-//           · LATEST (recent repos) · GENERATIVE (daily deterministic art)
+//           · LATEST (your latest repos, all orgs)
+//           · GENERATIVE (daily deterministic art)
 //
 // Data: GitHub GraphQL. Uses GITHUB_TOKEN (public data). Set a PAT as
 // GH_TOKEN to include private contributions/repos. No dependencies (Node 18+).
@@ -133,11 +134,27 @@ async function fetchData() {
         }
       }
     }`;
+  const repoFields = `nameWithOwner isPrivate stargazerCount owner { login } primaryLanguage { name }`;
+  const byRepo = (kind, order) => `${kind}(maxRepositories: 50) {
+    repository { ${repoFields} }
+    contributions(first: 1, orderBy: { ${order}direction: DESC }) { nodes { occurredAt } }
+  }`;
+  const activityQuery = `
+    query($login: String!) {
+      user(login: $login) {
+        contributionsCollection {
+          ${byRepo("commitContributionsByRepository", "field: OCCURRED_AT, ")}
+          ${byRepo("pullRequestContributionsByRepository", "")}
+        }
+      }
+    }`;
   const calendar = await fetchCalendar();
   const reposUser = await gql(reposQuery, { login: LOGIN });
+  const activity = await gql(activityQuery, { login: LOGIN });
   return {
     calendar,
     repos: (reposUser.repositories.nodes || []).filter((r) => !r.isPrivate),
+    activity: latestActivity(activity.contributionsCollection),
   };
 }
 
@@ -210,17 +227,34 @@ function renderHeatmap(calendar) {
   return lines.join("\n");
 }
 
-// ─── LATEST (recent repos) ──────────────────────────────────────────────────
-function renderLatest(repos) {
-  // Skip the profile repo itself — the daily bot commit would always pin it to #1.
-  const recent = repos.filter((r) => r.name !== LOGIN).slice(0, 3);
+// ─── LATEST (your latest repos, all orgs) ─────────────────────────────────────────────────────────────────────────────────────
+// Latest repos *you* committed to or opened PRs in, across all owners/orgs.
+// Private repos are never listed. LATEST_ORGS="org1,org2" limits the owners
+// (your own repos always count).
+const LATEST_ORGS = (process.env.LATEST_ORGS || "")
+  .split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+
+function latestActivity(cc) {
+  const seen = new Map();
+  for (const e of [...cc.commitContributionsByRepository, ...cc.pullRequestContributionsByRepository]) {
+    const r = e.repository, at = e.contributions.nodes[0]?.occurredAt;
+    const owner = r.owner.login.toLowerCase();
+    if (r.isPrivate || !at || r.nameWithOwner.toLowerCase() === `${LOGIN}/${LOGIN}`.toLowerCase()) continue;
+    if (LATEST_ORGS.length && owner !== LOGIN.toLowerCase() && !LATEST_ORGS.includes(owner)) continue;
+    const prev = seen.get(r.nameWithOwner);
+    if (!prev || at > prev.at) seen.set(r.nameWithOwner, { ...r, at });
+  }
+  return [...seen.values()].sort((a, b) => b.at.localeCompare(a.at));
+}
+
+function renderLatest(activity) {
+  const recent = activity.slice(0, 3);
   if (!recent.length) return null;
   const lines = ["LATEST"];
   for (const r of recent) {
-    const date = (r.pushedAt || "").slice(0, 10);
-    const name = r.name.length > 22 ? r.name.slice(0, 21) + "…" : r.name;
-    const lang = (r.primaryLanguage?.name || "—");
-    lines.push(`${PAD}${date}  ${name.padEnd(22)} ${lang.padEnd(12)} ★${r.stargazerCount}`);
+    const name = r.nameWithOwner.length > 30 ? r.nameWithOwner.slice(0, 29) + "…" : r.nameWithOwner;
+    const lang = r.primaryLanguage?.name || "—";
+    lines.push(`${PAD}${r.at.slice(0, 10)}  ${name.padEnd(30)} ${lang.padEnd(12)} ★${r.stargazerCount}`);
   }
   return lines.join("\n");
 }
@@ -284,7 +318,7 @@ export function buildLiveBlock(data, dateStr) {
   const parts = [
     renderLanguages(data.repos),
     renderHeatmap(data.calendar),
-    renderLatest(data.repos),
+    renderLatest(data.activity),
     renderGenerative(dateStr),
   ].filter(Boolean);
   return "\n" + parts.join("\n\n") + "\n";

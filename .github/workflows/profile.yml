@@ -32,6 +32,8 @@ jobs:
           # Swap for a PAT (secrets.GH_PAT) to include private contributions/repos.
           GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
           GH_LOGIN: ${{ github.repository_owner }}
+          # Optional: comma-separated orgs for LATEST (Settings → Variables).
+          LATEST_ORGS: ${{ vars.LATEST_ORGS }}
         run: node .github/scripts/profile.mjs
 
       - name: Commit if changed
