@@ -41,10 +41,11 @@ LIVE — auto-updated daily
 LANGUAGES
     Rust        ██████████████████░░░░   84%
     TypeScript  ███░░░░░░░░░░░░░░░░░░░   12%
-    Other       ░░░░░░░░░░░░░░░░░░░░░░    4%
+    Shell       ░░░░░░░░░░░░░░░░░░░░░░    1%
+    Other       █░░░░░░░░░░░░░░░░░░░░░    3%
 
 CONTRIBUTIONS
-    29,796 contributions in the last year
+    29,858 contributions in the last year
 
          DeJan Feb Mar  Apr May  Jun Jul Aug  Sep Oct Nov  Dec
          ▓░▒░░▒▓▓▒▓▒▓▓▒█▒█▒░▓█░░░░█▒▒▓░░▒▒░▒░░▓█▒▒▒░▒████▓░▒▓█
